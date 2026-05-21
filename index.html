@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Convênio – Facchini</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#1B4F8A;--blue-md:#2563C0;--blue-lt:#EBF2FB;
+  --red:#D0021B;
+  --g50:#F8F9FA;--g100:#F1F3F5;--g200:#E2E6EA;--g400:#9AA3AD;--g600:#5A6472;--g900:#1C2229;
+  --white:#FFFFFF;--sh-sm:0 1px 4px rgba(0,0,0,.06);--sh:0 2px 12px rgba(0,0,0,.08);--r:10px;--rl:16px;
+}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--g900);font-size:14px;line-height:1.6}
+.hdr{background:var(--white);border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:100}
+.hdr-in{max-width:1100px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo-txt{font-size:22px;font-weight:900;color:var(--red);letter-spacing:-1px;font-style:italic}
+
+.bnr{background:linear-gradient(105deg,#1B4F8A 0%,#163F72 100%);padding:52px 24px}
+.bnr-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px}
+.bnr-tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.88);font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;padding:4px 14px;border-radius:100px;margin-bottom:14px}
+.bnr h1{font-size:clamp(22px,3.2vw,34px);font-weight:700;color:#fff;line-height:1.2;margin-bottom:12px}
+.bnr p{color:rgba(255,255,255,.68);font-size:14px;max-width:460px;margin-bottom:22px}
+.bnr-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:11px 18px}
+.pill-dot{width:8px;height:8px;border-radius:50%;background:#4ADE80;flex-shrink:0;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pill-txt{color:#fff;font-size:13px;font-weight:500}
+.pill-txt strong{font-weight:700}
+.bnr-stats{display:flex;flex-direction:column;gap:12px;flex-shrink:0}
+.stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:16px 22px;text-align:center;min-width:130px}
+.stat-n{font-size:26px;font-weight:800;color:#fff}
+.stat-l{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.main{max-width:1100px;margin:0 auto;padding:36px 24px 80px}
+.sec-lbl{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--blue);margin-bottom:16px}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--g200)}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:var(--rl);box-shadow:var(--sh-sm);padding:26px 28px;margin-bottom:20px}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px}
+.plan-opt{border:1.5px solid var(--g200);border-radius:var(--r);padding:16px 15px;cursor:pointer;background:var(--white);transition:all .18s;position:relative}
+.plan-opt:hover{border-color:var(--blue-md);box-shadow:var(--sh)}
+.plan-opt.sel{border-color:var(--blue);background:var(--blue-lt);box-shadow:0 0 0 3px rgba(27,79,138,.09)}
+.chk{position:absolute;top:9px;right:9px;width:19px;height:19px;border-radius:50%;background:var(--blue);display:none;align-items:center;justify-content:center}
+.plan-opt.sel .chk{display:flex}
+.chk svg{width:9px;height:9px;fill:none;stroke:#fff;stroke-width:2.5}
+.p-op{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:2px}
+.p-tier{font-size:12px;color:var(--g600)}
+.p-tag{display:inline-block;margin-top:7px;font-size:10px;font-weight:600;background:var(--blue-lt);color:var(--blue);padding:2px 7px;border-radius:4px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--g600)}
+.fld select{border:1.5px solid var(--g200);border-radius:8px;padding:10px 13px;font-family:'Inter',sans-serif;font-size:13px;color:var(--g900);background:var(--white);outline:none;transition:border-color .15s;-webkit-appearance:none;cursor:pointer}
+.fld select:focus{border-color:var(--blue)}
+.dep-list{display:flex;flex-direction:column;gap:8px}
+.dep-row{display:flex;align-items:center;gap:11px;background:var(--g50);border:1px solid var(--g200);border-radius:8px;padding:11px 13px}
+.dep-idx{width:24px;height:24px;border-radius:6px;background:var(--g200);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--g600);flex-shrink:0}
+.dep-row .fld{flex:1}
+.dep-rm{background:none;border:none;cursor:pointer;color:var(--g400);font-size:18px;padding:3px 6px;border-radius:6px;transition:all .15s}
+.dep-rm:hover{background:#FEE2E2;color:#EF4444}
+.add-dep{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px;border:1.5px dashed var(--g200);border-radius:8px;background:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--g600);cursor:pointer;transition:all .18s}
+.add-dep:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+.cta{width:100%;padding:15px;margin-top:4px;background:var(--blue);color:#fff;border:none;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(27,79,138,.28);transition:all .18s;display:flex;align-items:center;justify-content:center;gap:10px}
+.cta:hover{background:var(--blue-md);transform:translateY(-1px);box-shadow:0 6px 22px rgba(27,79,138,.38)}
+.cta:active{transform:none}
+#result{display:none;animation:fup .35s ease}
+@keyframes fup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.res-bnr{background:linear-gradient(110deg,var(--blue),#163F72);border-radius:var(--rl);padding:30px;margin-bottom:20px}
+.res-lbl{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:5px}
+.res-plan{font-size:19px;font-weight:700;color:#fff;margin-bottom:3px}
+.res-sub{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:26px}
+.res-nums{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.07);border-radius:9px;overflow:hidden;gap:1px}
+.rn{background:rgba(255,255,255,.07);padding:17px 14px;text-align:center}
+.rn-lbl{font-size:10px;color:rgba(255,255,255,.48);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.rn-v{font-size:20px;font-weight:800;color:#fff}
+.rn-v.strike{text-decoration:line-through;color:rgba(255,255,255,.32);font-size:15px}
+.rn-v.green{color:#4ADE80;font-size:24px}
+.rc{background:var(--white);border:1px solid var(--g200);border-radius:var(--rl);box-shadow:var(--sh-sm);margin-bottom:20px;overflow:hidden}
+.rc-hd{padding:15px 22px;border-bottom:1px solid var(--g100);display:flex;align-items:center;gap:10px}
+.rc-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.rc-ttl{font-size:14px;font-weight:700}
+.rc-body{padding:0 22px}
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--g100);font-size:13px}
+.rrow:last-child{border-bottom:none}
+.rrow-l{color:var(--g600);display:flex;align-items:center;gap:7px}
+.rrow-l .badge{font-size:10px;font-weight:600;background:var(--g100);color:var(--g600);border-radius:4px;padding:1px 6px}
+.rrow-r{font-weight:600;color:var(--g900)}
+.rrow-r.disc{color:#15803D}
+.rrow-r.tot{color:var(--blue);font-size:15px;font-weight:700}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:20px}
+.ic{background:var(--white);border:1px solid var(--g200);border-radius:var(--r);padding:18px;box-shadow:var(--sh-sm)}
+.ic-ico{font-size:20px;margin-bottom:9px}
+.ic-ttl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400);margin-bottom:4px}
+.ic-txt{font-size:13px;color:var(--g900);line-height:1.5}
+.cptbl{width:100%;border-collapse:collapse;font-size:13px}
+.cptbl thead tr{background:var(--g50)}
+.cptbl th{text-align:left;padding:9px 11px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400)}
+.cptbl td{padding:9px 11px;border-bottom:1px solid var(--g100)}
+.cptbl tr:last-child td{border-bottom:none}
+.cptbl .val{font-weight:600;color:var(--red)}
+.dent{display:flex;align-items:center;gap:15px;background:linear-gradient(100deg,#0D9488,#0F766E);border-radius:var(--rl);padding:18px 22px;margin-bottom:20px;box-shadow:0 4px 14px rgba(13,148,136,.18)}
+.dent-ico{font-size:26px}
+.dent-t1{font-size:14px;font-weight:700;color:#fff}
+.dent-t2{font-size:12px;color:rgba(255,255,255,.68);margin-top:2px}
+.notice{background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--r);padding:13px 17px;font-size:12px;color:#92400E;line-height:1.65;margin-bottom:20px}
+.notice strong{color:#78350F}
+.rst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:none;border:1.5px solid var(--g200);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--g600);cursor:pointer;transition:all .18s}
+.rst:hover{border-color:var(--blue);color:var(--blue)}
+
+/* DENTAL TOGGLE */
+.dent-toggle{display:flex;align-items:center;gap:10px;margin-top:8px}
+.dent-toggle input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+.dent-toggle label{font-size:12px;color:var(--g600);cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+.dent-toggle label .dent-price{font-size:11px;font-weight:700;background:#e6f7f5;color:#0D9488;border-radius:4px;padding:2px 6px}
+/* Titular dental row in step 2 */
+.titular-dent{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;background:#f0fdf9;border:1px solid #99f6e4;border-radius:8px}
+.titular-dent input[type=checkbox]{width:18px;height:18px;accent-color:#0D9488;cursor:pointer;flex-shrink:0}
+.titular-dent label{font-size:13px;color:#134e4a;cursor:pointer;user-select:none;font-weight:500}
+.titular-dent .dent-price{font-size:12px;font-weight:700;background:#ccfbf1;color:#0D9488;border-radius:4px;padding:2px 7px;margin-left:4px}
+/* Dep row dental */
+.dep-dent{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#f0fdf9;border:1px solid #99f6e4;border-radius:6px;margin-top:6px}
+.dep-dent input[type=checkbox]{width:16px;height:16px;accent-color:#0D9488;cursor:pointer;flex-shrink:0}
+.dep-dent label{font-size:12px;color:#134e4a;cursor:pointer;user-select:none}
+.dep-dent .dent-price{font-size:11px;font-weight:700;color:#0D9488}
+/* Result dental rows */
+.rrow-dent{background:#f0fdf9;border-radius:6px;margin:2px 0}
+.ftr{border-top:1px solid var(--g200);background:var(--white);padding:22px 24px;text-align:center;font-size:12px;color:var(--g400)}
+.ftr span{color:var(--blue);font-weight:600}
+@media(max-width:600px){
+  .bnr-in{grid-template-columns:1fr}.bnr-stats{flex-direction:row}
+  .res-nums,.ig{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}
+  .hdr-nav{display:none}.card{padding:18px 14px}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo-txt">FACCHINI</div>
+
+  </div>
+</header>
+
+<section class="bnr">
+  <div class="bnr-in">
+    <div>
+      <div class="bnr-tag">Gestão de Pessoas · Responsabilidade Social</div>
+      <h1>Simule o valor do seu<br>convênio médico</h1>
+      <p>Escolha o plano ideal para você e seus dependentes e descubra exatamente o que será descontado em folha.</p>
+      <div class="bnr-pill">
+        <div class="pill-dot"></div>
+        <div class="pill-txt">A Facchini subsidia <strong>R$ 120,00</strong> na sua mensalidade todo mês</div>
+      </div>
+    </div>
+    <div class="bnr-stats">
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Operadoras disponíveis</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Planos para escolher</div></div>
+    </div>
+  </div>
+</section>
+
+<main class="main">
+  <div class="sec-lbl">Passo 1 – Escolha o plano</div>
+  <div class="card">
+    <div class="plan-grid" id="planGrid">
+      <div class="plan-opt" data-plan="hapvida" onclick="selectPlan(this)">
+        <div class="chk"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        <div class="p-op">HAPVIDA</div><div class="p-tier">HB Saúde</div>
+        <div class="p-tag">Valor fixo · todas as idades</div>
+      </div>
+      <div class="plan-opt" data-plan="unimed50" onclick="selectPlan(this)">
+        <div class="chk"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        <div class="p-op">UNIMED</div><div class="p-tier">Company 50</div>
+        <div class="p-tag">Por faixa etária</div>
+      </div>
+      <div class="plan-opt" data-plan="unimed30" onclick="selectPlan(this)">
+        <div class="chk"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        <div class="p-op">UNIMED</div><div class="p-tier">Company 30</div>
+        <div class="p-tag">Por faixa etária</div>
+      </div>
+      <div class="plan-opt" data-plan="bensaude_prata" onclick="selectPlan(this)">
+        <div class="chk"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        <div class="p-op">BENSAÚDE</div><div class="p-tier">Prata – coletivo</div>
+        <div class="p-tag">Por faixa etária</div>
+      </div>
+      <div class="plan-opt" data-plan="bensaude_ouro" onclick="selectPlan(this)">
+        <div class="chk"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        <div class="p-op">BENSAÚDE</div><div class="p-tier">Ouro – individual</div>
+        <div class="p-tag">Por faixa etária</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-lbl">Passo 2 – Sua faixa etária</div>
+  <div class="card">
+    <div class="field-row">
+      <div class="fld">
+        <label>Sua faixa etária</label>
+        <select id="holderAge">
+          <option value="">Selecione…</option>
+          <option value="0">0 a 18 anos</option><option value="1">19 a 23 anos</option>
+          <option value="2">24 a 28 anos</option><option value="3">29 a 33 anos</option>
+          <option value="4">34 a 38 anos</option><option value="5">39 a 43 anos</option>
+          <option value="6">44 a 48 anos</option><option value="7">49 a 53 anos</option>
+          <option value="8">54 a 58 anos</option><option value="9">Acima de 59 anos</option>
+        </select>
+      </div>
+    </div>
+    <div class="titular-dent">
+      <input type="checkbox" id="dent-titular">
+      <label for="dent-titular">🦷 Quero o convênio odontológico Hapvida para mim <span class="dent-price">R$ 22,00/mês</span></label>
+    </div>
+  </div>
+
+  <div class="sec-lbl">Passo 3 – Dependentes</div>
+  <div class="card">
+    <p style="font-size:12px;color:var(--g400);margin-bottom:14px">Cônjuge, filhos e enteados até 24 anos (solteiros). O dependente deve ter o mesmo plano do titular.</p>
+    <div class="dep-list" id="depsList"></div>
+    <button class="add-dep" onclick="addDep()">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Adicionar dependente
+    </button>
+  </div>
+
+  <button class="cta" onclick="calculate()">
+    <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    Calcular minha mensalidade
+  </button>
+
+  <div id="result"></div>
+</main>
+
+<footer class="ftr">
+  <p>Dúvidas? Procure o setor de <span>Responsabilidade Social / Gestão de Pessoas</span> da sua unidade.</p>
+  <p style="margin-top:5px">© Facchini · Portal do Colaborador</p>
+</footer>
+
+<script>
+const SUBSIDY=120,DU=22;
+const LBLS=['0–18','19–23','24–28','29–33','34–38','39–43','44–48','49–53','54–58','59+'];
+// LÓGICA CORRIGIDA: os valores "VALOR FUNCIONÁRIO" das tabelas originais JÁ têm
+// o subsídio de R$120 embutido. holderNet = o que o colaborador paga.
+// holderGross = holderNet + 120 (exibido para transparência).
+const plans={
+  hapvida:{name:'Hapvida · HB Saúde',type:'fixed',holderNet:59.11,depCost:179.11,
+    copay:[['Consultas Médicas','R$ 29,90'],['Urgência e Emergência','R$ 34,90'],['Exames Simples','R$ 17,90'],['Sessões','R$ 26,00'],['Exames Especiais','R$ 54,40'],['Terapias','R$ 14,90'],['Proc. Ambulatoriais','R$ 54,40'],['Exames Laboratoriais','R$ 11,50'],['Alto Custo','R$ 85,83'],['Terapias Especiais','R$ 85,83']],
+    info:[['🏥','Hospital 24h','Hospital Rio Preto – Av. Anísio Haddad, 7195, SJRP'],['🚑','Pronto-socorro','Av. Eliezer Magalhães, 2507, Mirassol (07h–19h)'],['🗺️','Cobertura','Nacional para Urgência/Emergência'],['📌','Mensalidade','Valor fixo – não muda com a faixa etária']]},
+  unimed50:{name:'Unimed · Company 50',type:'age',
+    holderNets:[13.62,13.62,44.35,64.07,80.64,118.76,190.39,286.61,416.73,593.85],
+    depRates:[133.62,133.62,164.35,184.07,200.64,238.76,310.39,406.61,536.73,713.85],
+    copay:[['Consultas Médicas','35% · teto R$ 55,00'],['Consultas de Urgência','50% · teto R$ 65,00'],['Ex. Simples/Laboratorial','50% · teto R$ 110,00'],['Ex. Especiais/Alto Custo','50% · teto R$ 110,00'],['Terapias','50% · teto R$ 110,00'],['Terapias Especiais','50% · teto R$ 250,00'],['Internação','teto R$ 230,00'],['Proc. Ambulatoriais','50% · teto R$ 250,00']],
+    info:[['🏥','Atendimento 24h','UNIMED Pronto Atendimento – Av. Bady Bassitt, 4870, SJRP'],['🗺️','Cobertura','Nacional para Urgência/Emergência'],['📋','Teto mensal','R$ 600,00 para todas as coparticipações'],['🛏️','Diferencial','Menor coparticipação em relação ao Company 30']]},
+  unimed30:{name:'Unimed · Company 30',type:'age',
+    holderNets:[35.60,35.60,71.39,94.35,113.65,158.04,241.45,353.50,505.02,711.28],
+    depRates:[155.60,155.60,191.39,214.35,233.65,278.04,361.45,473.50,625.02,831.28],
+    copay:[['Consultas Médicas','25% · teto R$ 35,00'],['Consultas de Urgência','35% · teto R$ 45,00'],['Ex. Simples/Laboratorial','30% · teto R$ 50,00'],['Ex. Especiais/Alto Custo','30% · teto R$ 50,00'],['Terapias','30% · teto R$ 50,00'],['Terapias Especiais','30% · teto R$ 250,00'],['Internação','sem teto definido'],['Proc. Ambulatoriais','30% · teto R$ 250,00']],
+    info:[['🏥','Atendimento 24h','UNIMED Pronto Atendimento – Av. Bady Bassitt, 4870, SJRP'],['🗺️','Cobertura','Nacional para Urgência/Emergência'],['📋','Teto mensal','R$ 600,00 para todas as coparticipações'],['💡','Diferencial','Mensalidade maior, porém coparticipações menores']]},
+  bensaude_prata:{name:'Bensaúde · Prata',type:'age',
+    holderNets:[0,0,0.87,13.20,35.44,57.66,86.75,137.82,240.12,412.44],
+    depRates:[88.76,103.58,120.87,133.20,155.44,177.66,206.75,257.82,360.12,532.44],
+    copay:[['Consultas Médicas','teto R$ 24,00'],['Consultas de Urgência','teto R$ 29,00'],['Exames Simples','50% · teto R$ 79,00'],['Exames Especiais','50% · teto R$ 169,00'],['Terapias Simples','50% · teto R$ 79,00'],['Terapias Especiais','50% · teto R$ 169,00'],['Internação','teto R$ 169,00'],['Demais Procedimentos','50% · teto R$ 169,00']],
+    info:[['🏥','Hospital 24h','Beneficência Portuguesa – R. Luíz Vaz de Camões, 3150, SJRP'],['🗺️','Cobertura','Nacional para Urgência/Emergência'],['🛏️','Acomodação','Quarto coletivo (2 leitos)'],['💡','Destaque','Mensalidade baixa para colaboradores jovens']]},
+  bensaude_ouro:{name:'Bensaúde · Ouro',type:'age',
+    holderNets:[13.13,35.35,61.29,79.77,113.12,146.45,190.07,266.65,420.08,678.50],
+    depRates:[133.13,155.35,181.29,199.77,233.12,266.45,310.07,386.65,540.08,798.50],
+    copay:[['Consultas Médicas','teto R$ 24,00'],['Consultas de Urgência','teto R$ 29,00'],['Exames Simples','50% · teto R$ 79,00'],['Exames Especiais','50% · teto R$ 169,00'],['Terapias Simples','50% · teto R$ 79,00'],['Terapias Especiais','50% · teto R$ 169,00'],['Internação','teto R$ 169,00'],['Demais Procedimentos','50% · teto R$ 169,00']],
+    info:[['🏥','Hospital 24h','Beneficência Portuguesa – R. Luíz Vaz de Camões, 3150, SJRP'],['🗺️','Cobertura','Nacional para Urgência/Emergência'],['🛏️','Acomodação','Quarto individual (apartamento)'],['⭐','Diferencial','Melhor acomodação disponível na rede']]}
+};
+let sel=null,dc=0;
+function selectPlan(el){document.querySelectorAll('.plan-opt').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');sel=el.dataset.plan}
+function addDep(){dc++;const id=dc;const d=document.createElement('div');d.className='dep-row';d.id='dep-'+id;
+  d.innerHTML=`
+    <div class="dep-idx">${id}</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:0">
+      <div class="fld" style="flex:1"><label>Faixa etária do dependente</label>
+        <select id="da-${id}">
+          <option value="">Selecione…</option>
+          <option value="0">0 a 18</option><option value="1">19 a 23</option>
+          <option value="2">24 a 28</option><option value="3">29 a 33</option>
+          <option value="4">34 a 38</option><option value="5">39 a 43</option>
+          <option value="6">44 a 48</option><option value="7">49 a 53</option>
+          <option value="8">54 a 58</option><option value="9">Acima de 59</option>
+        </select>
+      </div>
+      <div class="dep-dent">
+        <input type="checkbox" id="dent-dep-${id}">
+        <label for="dent-dep-${id}">🦷 Incluir odontológico para este dependente <span class="dent-price">+ R$ 22,00/mês</span></label>
+      </div>
+    </div>
+    <button class="dep-rm" onclick="document.getElementById('dep-${id}').remove()">×</button>`;
+  document.getElementById('depsList').appendChild(d)}
+function fmt(v){return'R$ '+v.toFixed(2).replace('.',',')}
+function calculate(){
+  if(!sel){alert('Selecione um convênio!');return}
+  const ai=document.getElementById('holderAge').value;
+  if(ai===''){alert('Informe sua faixa etária!');return}
+  const plan=plans[sel],idx=parseInt(ai);
+  const hNet=plan.type==='fixed'?plan.holderNet:plan.holderNets[idx];
+  const hGross=hNet+SUBSIDY;
+
+  // Titular dental
+  const hDent=document.getElementById('dent-titular').checked;
+  const hDentVal=hDent?DU:0;
+
+  // Dependents
+  let depTot=0;const depRows=[];
+  document.querySelectorAll('[id^="da-"]').forEach((s,i)=>{
+    if(s.value==='')return;
+    const di=parseInt(s.value);
+    const cost=plan.type==='fixed'?plan.depCost:plan.depRates[di];
+    const depId=s.id.replace('da-','');
+    const depDent=document.getElementById('dent-dep-'+depId)?.checked||false;
+    depTot+=cost;
+    depRows.push({lbl:`Dependente ${i+1} (${LBLS[di]})`,cost,dent:depDent});
+  });
+
+  const dentTot=hDentVal+depRows.reduce((a,d)=>a+(d.dent?DU:0),0);
+  const grand=hNet+depTot+dentTot;
+  const totalDentPeople=[hDent,...depRows.map(d=>d.dent)].filter(Boolean).length;
+
+  // Build breakdown rows
+  const depBreak=depRows.map(d=>`
+    <div class="rrow ${d.dent?'rrow-dent':''}">
+      <div class="rrow-l">👤 ${d.lbl}${d.dent?' <span class="badge" style="background:#ccfbf1;color:#0D9488">🦷 odonto</span>':''}</div>
+      <div class="rrow-r">${fmt(d.cost+(d.dent?DU:0))}<span style="font-size:11px;color:var(--g400);font-weight:400"> ${d.dent?'(plano + R$ 22,00 odonto)':'(só plano médico)'}</span></div>
+    </div>`).join('');
+
+  const cpRows=plan.copay.map(([p,v])=>`<tr><td>${p}</td><td class="val">${v}</td></tr>`).join('');
+  const infoCards=plan.info.map(([i,t,tx])=>`<div class="ic"><div class="ic-ico">${i}</div><div class="ic-ttl">${t}</div><div class="ic-txt">${tx}</div></div>`).join('');
+
+  const dentStrip=totalDentPeople>0?`<div class="dent"><div class="dent-ico">🦷</div><div><div class="dent-t1">Odontológico Hapvida incluído</div><div class="dent-t2">${fmt(dentTot)}/mês · ${totalDentPeople} pessoa${totalDentPeople!==1?'s':''} · Sem coparticipação</div></div></div>`:'';
+
+  const r=document.getElementById('result');r.style.display='block';
+  r.innerHTML=`<div style="height:28px"></div><div class="sec-lbl">Resultado da simulação</div>
+  <div class="res-bnr">
+    <div class="res-lbl">Plano selecionado</div>
+    <div class="res-plan">${plan.name}</div>
+    <div class="res-sub">${depRows.length} dependente${depRows.length!==1?'s':''} · ${totalDentPeople>0?totalDentPeople+' com odontológico':'Sem odontológico'}</div>
+    <div class="res-nums">
+      <div class="rn"><div class="rn-lbl">Valor bruto</div><div class="rn-v strike">${fmt(hGross+depTot)}</div></div>
+      <div class="rn"><div class="rn-lbl">Subsídio empresa</div><div class="rn-v" style="color:#4ADE80">− ${fmt(SUBSIDY)}</div></div>
+      <div class="rn"><div class="rn-lbl">Descontado em folha</div><div class="rn-v green">${fmt(grand)}</div></div>
+    </div>
+  </div>
+  <div class="rc">
+    <div class="rc-hd"><div class="rc-ico" style="background:var(--blue-lt)">💊</div><div class="rc-ttl">Composição detalhada por pessoa</div></div>
+    <div class="rc-body">
+      <div class="rrow ${hDent?'rrow-dent':''}">
+        <div class="rrow-l">🧑 Titular (${LBLS[idx]})${hDent?' <span class="badge" style="background:#ccfbf1;color:#0D9488">🦷 odonto</span>':''}</div>
+        <div class="rrow-r">${fmt(hGross)}<span style="font-size:11px;color:var(--g400);font-weight:400"> bruto</span></div>
+      </div>
+      <div class="rrow">
+        <div class="rrow-l">🏢 Subsídio da empresa <span class="badge">benefício</span></div>
+        <div class="rrow-r disc">− ${fmt(SUBSIDY)}</div>
+      </div>
+      <div class="rrow ${hDent?'rrow-dent':''}">
+        <div class="rrow-l">✅ Titular – sua parte${hDent?' (plano + R$ 22,00 odonto)':' (só plano médico)'}</div>
+        <div class="rrow-r">${fmt(hNet+hDentVal)}</div>
+      </div>
+      ${depBreak}
+      <div class="rrow" style="border-top:2px solid var(--g200);margin-top:4px;padding-top:14px">
+        <div class="rrow-l" style="font-weight:700;color:var(--g900)">Total descontado em folha</div>
+        <div class="rrow-r tot">${fmt(grand)}</div>
+      </div>
+    </div>
+  </div>
+  ${dentStrip}
+  <div class="rc"><div class="rc-hd"><div class="rc-ico" style="background:#FEF3C7">💰</div><div class="rc-ttl">Coparticipações · ${plan.name}</div></div><div class="rc-body" style="padding-top:4px;padding-bottom:4px"><table class="cptbl"><thead><tr><th>Procedimento</th><th>Sua parte</th></tr></thead><tbody>${cpRows}</tbody></table></div></div>
+  <div class="ig">${infoCards}</div>
+  <div class="notice"><strong>⚠️ Atenção:</strong> O dependente deve ter o mesmo plano que o titular e não é possível incluir apenas o dependente. Em caso de dúvidas, procure o setor de <strong>Responsabilidade Social / Gestão de Pessoas</strong> da sua unidade.</div>
+  <button class="rst" onclick="restart()">↩ &nbsp;Simular outro plano</button>`;
+  r.scrollIntoView({behavior:'smooth',block:'start'})}
+function restart(){document.getElementById('result').style.display='none';document.querySelectorAll('.plan-opt').forEach(e=>e.classList.remove('sel'));document.getElementById('holderAge').value='';document.getElementById('dent-titular').checked=false;document.getElementById('depsList').innerHTML='';dc=0;sel=null;window.scrollTo({top:0,behavior:'smooth'})}
+</script>
+</body>
+</html>
